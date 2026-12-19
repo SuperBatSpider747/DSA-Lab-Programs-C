@@ -1,79 +1,63 @@
-#include <ctype.h>
 #include <stdio.h>
+#include <ctype.h>
 
-#define MAX 512
+#define MAX 100
 
-int precedence(char op) {
-    if (op == '^') {
+char stack[MAX];
+int top = -1;
+
+void push(char ch) {
+    stack[++top] = ch;
+}
+
+char pop() {
+    return stack[top--];
+}
+
+int precedence(char ch) {
+    if (ch == '^')
         return 3;
-    }
-    if (op == '*' || op == '/') {
+    else if (ch == '*' || ch == '/')
         return 2;
-    }
-    if (op == '+' || op == '-') {
+    else if (ch == '+' || ch == '-')
         return 1;
-    }
-    return 0;
+    else
+        return 0;
 }
 
-void infix_to_postfix(const char infix[], char postfix[]) {
-    char stack[MAX];
-    int top = -1;
-    int pos = 0;
+int main() {
+    char infix[MAX], postfix[MAX], ch;
+    int i = 0, k = 0;
 
-    for (int i = 0; infix[i] != '\0' && infix[i] != '\n'; ++i) {
-        char c = infix[i];
+    printf("Enter infix expression: ");
+    scanf("%s", infix);
 
-        if (isspace((unsigned char)c)) {
-            continue;
-        }
+    push('#');
 
-        if (isalnum((unsigned char)c)) {
-            postfix[pos++] = c;
-        } else if (c == '(') {
-            if (top < MAX - 1) {
-                stack[++top] = c;
+    while ((ch = infix[i++]) != '\0') {
+        if (ch == '(') {
+            push(ch);
+        } else if (isalnum(ch)) {
+            postfix[k++] = ch;
+        } else if (ch == ')') {
+            while (stack[top] != '(') {
+                postfix[k++] = pop();
             }
-        } else if (c == ')') {
-            while (top >= 0 && stack[top] != '(') {
-                postfix[pos++] = stack[top--];
+            pop();
+        } else {
+            while (precedence(stack[top]) > precedence(ch) ||
+                  (precedence(stack[top]) == precedence(ch) && ch != '^')) {
+                postfix[k++] = pop();
             }
-            if (top >= 0) {
-                --top;
-            }
-        } else if (precedence(c) > 0) {
-            while (top >= 0 && stack[top] != '(' &&
-                   (precedence(stack[top]) > precedence(c) ||
-                    (precedence(stack[top]) == precedence(c) && c != '^'))) {
-                postfix[pos++] = stack[top--];
-            }
-            if (top < MAX - 1) {
-                stack[++top] = c;
-            }
+            push(ch);
         }
     }
 
-    while (top >= 0) {
-        if (stack[top] != '(') {
-            postfix[pos++] = stack[top];
-        }
-        --top;
+    while (stack[top] != '#') {
+        postfix[k++] = pop();
     }
+    postfix[k] = '\0';
 
-    postfix[pos] = '\0';
-}
-
-int main(void) {
-    char infix[MAX];
-    char postfix[MAX];
-
-    printf("Enter a valid parenthesized infix expression: ");
-    if (!fgets(infix, sizeof(infix), stdin)) {
-        printf("Invalid input.\n");
-        return 1;
-    }
-
-    infix_to_postfix(infix, postfix);
     printf("Postfix expression: %s\n", postfix);
     return 0;
 }

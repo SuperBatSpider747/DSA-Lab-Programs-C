@@ -7,122 +7,101 @@ struct node {
     struct node *right;
 };
 
-struct node *insert(struct node *root, int value) {
-    if (!root) {
-        root = (struct node *)malloc(sizeof(struct node));
-        if (!root) {
-            printf("Memory allocation failed.\n");
-            exit(EXIT_FAILURE);
-        }
-        root->data = value;
-        root->left = NULL;
-        root->right = NULL;
-    } else if (value < root->data) {
-        root->left = insert(root->left, value);
-    } else if (value > root->data) {
-        root->right = insert(root->right, value);
+struct node *root = NULL;
+
+struct node *create_node(int value) {
+    struct node *temp = (struct node *)malloc(sizeof(struct node));
+    if (temp == NULL) {
+        printf("Memory allocation failed.\n");
+        exit(0);
+    }
+    temp->data = value;
+    temp->left = NULL;
+    temp->right = NULL;
+    return temp;
+}
+
+struct node *insert(struct node *ptr, int value) {
+    if (ptr == NULL) {
+        return create_node(value);
+    }
+    if (value < ptr->data) {
+        ptr->left = insert(ptr->left, value);
+    } else if (value > ptr->data) {
+        ptr->right = insert(ptr->right, value);
     } else {
         printf("Duplicate key %d ignored.\n", value);
     }
-    return root;
+    return ptr;
 }
 
-void inorder(const struct node *root) {
-    if (root) {
-        inorder(root->left);
-        printf("%d ", root->data);
-        inorder(root->right);
+void inorder(struct node *ptr) {
+    if (ptr != NULL) {
+        inorder(ptr->left);
+        printf("%d ", ptr->data);
+        inorder(ptr->right);
     }
 }
 
-void preorder(const struct node *root) {
-    if (root) {
-        printf("%d ", root->data);
-        preorder(root->left);
-        preorder(root->right);
+void preorder(struct node *ptr) {
+    if (ptr != NULL) {
+        printf("%d ", ptr->data);
+        preorder(ptr->left);
+        preorder(ptr->right);
     }
 }
 
-void postorder(const struct node *root) {
-    if (root) {
-        postorder(root->left);
-        postorder(root->right);
-        printf("%d ", root->data);
+void postorder(struct node *ptr) {
+    if (ptr != NULL) {
+        postorder(ptr->left);
+        postorder(ptr->right);
+        printf("%d ", ptr->data);
     }
 }
 
-void clear_tree(struct node *root) {
-    if (root) {
-        clear_tree(root->left);
-        clear_tree(root->right);
-        free(root);
-    }
-}
-
-void create_tree(struct node **root) {
-    int n, value;
-    printf("Number of keys: ");
-    if (scanf("%d", &n) != 1 || n < 0) {
-        printf("Invalid input.\n");
-        return;
-    }
-
-    clear_tree(*root);
-    *root = NULL;
-
-    for (int i = 0; i < n; ++i) {
-        printf("Key %d: ", i + 1);
-        if (scanf("%d", &value) != 1) {
-            printf("Invalid input.\n");
-            return;
-        }
-        *root = insert(*root, value);
-    }
-}
-
-void display_traversals(const struct node *root) {
-    if (!root) {
-        printf("Tree is empty.\n");
-        return;
-    }
-    printf("In-order:   ");
-    inorder(root);
-    printf("\nPre-order:  ");
-    preorder(root);
-    printf("\nPost-order: ");
-    postorder(root);
-    printf("\n");
-}
-
-int main(void) {
-    struct node *root = NULL;
-    int choice;
+int main() {
+    int choice, n, value;
 
     do {
-        printf("\n--- Binary Search Tree ---\n");
-        printf("1. Construct/replace BST\n2. Display traversals\n0. Exit\n");
-        printf("Choice: ");
-        if (scanf("%d", &choice) != 1) {
-            printf("Invalid input.\n");
-            break;
-        }
+        printf("\n1.Create BST 2.Insert Node 3.Display Traversals 4.Exit\nChoice: ");
+        scanf("%d", &choice);
 
         switch (choice) {
             case 1:
-                create_tree(&root);
+                root = NULL;
+                printf("Number of nodes: ");
+                scanf("%d", &n);
+                for (int i = 0; i < n; i++) {
+                    printf("Value %d: ", i + 1);
+                    scanf("%d", &value);
+                    root = insert(root, value);
+                }
                 break;
             case 2:
-                display_traversals(root);
+                printf("Enter value: ");
+                scanf("%d", &value);
+                root = insert(root, value);
                 break;
-            case 0:
-                printf("Exiting.\n");
+            case 3:
+                if (root == NULL) {
+                    printf("Tree is empty.\n");
+                } else {
+                    printf("Inorder: ");
+                    inorder(root);
+                    printf("\nPreorder: ");
+                    preorder(root);
+                    printf("\nPostorder: ");
+                    postorder(root);
+                    printf("\n");
+                }
+                break;
+            case 4:
+                printf("Exiting...\n");
                 break;
             default:
                 printf("Invalid choice.\n");
-                break;
         }
-    } while (choice != 0);
+    } while (choice != 4);
 
-    clear_tree(root);
     return 0;
 }

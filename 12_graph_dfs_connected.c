@@ -1,52 +1,46 @@
 #include <stdio.h>
 
-#define MAX 50
+#define MAX 20
 
-void dfs(int adj[MAX][MAX], int n, int vertex, int visited[MAX]) {
-    visited[vertex] = 1;
-    printf("%d ", vertex);
-    for (int i = 0; i < n; ++i) {
-        if (adj[vertex][i] && !visited[i]) {
-            dfs(adj, n, i, visited);
+int a[MAX][MAX];
+int vis[MAX];
+int n;
+
+void dfs(int v) {
+    vis[v] = 1;
+    printf("%d ", v);
+    for (int j = 0; j < n; j++) {
+        if (a[v][j] == 1 && vis[j] == 0) {
+            dfs(j);
         }
     }
 }
 
-int is_connected(int adj[MAX][MAX], int n) {
-    int visited[MAX] = {0};
+int main() {
+    int count = 0;
+
+    printf("Enter number of vertices: ");
+    scanf("%d", &n);
+
+    printf("Enter %d x %d adjacency matrix:\n", n, n);
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            scanf("%d", &a[i][j]);
+        }
+        vis[i] = 0;
+    }
+
     printf("DFS traversal: ");
-    dfs(adj, n, 0, visited);
+    dfs(0);
     printf("\n");
 
-    for (int i = 0; i < n; ++i) {
-        if (!visited[i]) {
-            return 0;
-        }
-    }
-    return 1;
-}
-
-int main(void) {
-    int adj[MAX][MAX] = {0};
-    int n;
-
-    printf("Number of vertices (1-%d): ", MAX);
-    if (scanf("%d", &n) != 1 || n < 1 || n > MAX) {
-        printf("Invalid vertex count.\n");
-        return 1;
-    }
-
-    printf("Enter %d x %d adjacency matrix (0 or 1):\n", n, n);
-    for (int i = 0; i < n; ++i) {
-        for (int j = 0; j < n; ++j) {
-            if (scanf("%d", &adj[i][j]) != 1 || (adj[i][j] != 0 && adj[i][j] != 1)) {
-                printf("Invalid matrix input.\n");
-                return 1;
-            }
+    for (int i = 0; i < n; i++) {
+        if (vis[i] == 1) {
+            count++;
         }
     }
 
-    if (is_connected(adj, n)) {
+    if (count == n) {
         printf("Graph is connected.\n");
     } else {
         printf("Graph is not connected.\n");

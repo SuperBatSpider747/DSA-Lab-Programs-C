@@ -1,78 +1,67 @@
 #include <stdio.h>
 
-#define MAX 100
+#define MAX 5
 
-void push(int stack[], int *top, int capacity, int value) {
-    if (*top == capacity - 1) {
-        printf("Stack overflow.\n");
+int stack[MAX];
+int top = -1;
+
+void push(int value) {
+    if (top == MAX - 1) {
+        printf("Stack Overflow!\n");
         return;
     }
-    stack[++(*top)] = value;
-    printf("Pushed %d onto the stack.\n", value);
+    top++;
+    stack[top] = value;
+    printf("%d pushed to stack.\n", value);
 }
 
-void pop(int stack[], int *top) {
-    if (*top == -1) {
-        printf("Stack underflow.\n");
+void pop() {
+    if (top == -1) {
+        printf("Stack Underflow!\n");
         return;
     }
-    printf("Popped %d from the stack.\n", stack[(*top)--]);
+    printf("%d popped from stack.\n", stack[top]);
+    top--;
 }
 
-void display(const int stack[], int top) {
+void display() {
     if (top == -1) {
         printf("Stack is empty.\n");
         return;
     }
-    printf("Stack contents (top to bottom): ");
-    for (int i = top; i >= 0; --i) {
-        printf("%d%s", stack[i], i > 0 ? " " : "\n");
+    printf("Stack elements (top to bottom): ");
+    for (int i = top; i >= 0; i--) {
+        printf("%d ", stack[i]);
     }
+    printf("\n");
 }
 
-int main(void) {
-    int stack[MAX];
-    int top = -1;
-    int capacity, choice, value;
-
-    printf("Enter stack capacity (1-%d): ", MAX);
-    if (scanf("%d", &capacity) != 1 || capacity < 1 || capacity > MAX) {
-        printf("Invalid capacity.\n");
-        return 1;
-    }
+int main() {
+    int choice, value;
 
     do {
-        printf("\n--- Stack Menu ---\n");
-        printf("1. Push\n2. Pop\n3. Display\n0. Exit\n");
-        printf("Choice: ");
-        if (scanf("%d", &choice) != 1) {
-            printf("Invalid input.\n");
-            return 1;
-        }
+        printf("\n1.Push 2.Pop 3.Display 4.Exit\nChoice: ");
+        scanf("%d", &choice);
 
         switch (choice) {
             case 1:
                 printf("Enter value: ");
-                if (scanf("%d", &value) != 1) {
-                    printf("Invalid input.\n");
-                    return 1;
-                }
-                push(stack, &top, capacity, value);
+                scanf("%d", &value);
+                push(value);
                 break;
             case 2:
-                pop(stack, &top);
+                pop();
                 break;
             case 3:
-                display(stack, top);
+                display();
                 break;
-            case 0:
-                printf("Exiting.\n");
+            case 4:
+                printf("Exiting...\n");
                 break;
             default:
                 printf("Invalid choice.\n");
-                break;
         }
-    } while (choice != 0);
+    } while (choice != 4);
 
     return 0;
 }

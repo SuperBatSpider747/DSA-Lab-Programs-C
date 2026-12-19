@@ -1,55 +1,48 @@
 #include <stdio.h>
 
-#define MAX 50
+#define MAX 20
 
-void bfs(int adj[MAX][MAX], int n, int src) {
-    int visited[MAX] = {0};
-    int queue[MAX];
+int a[MAX][MAX];
+int vis[MAX];
+int q[MAX];
+int n;
+
+void bfs(int src) {
     int front = 0, rear = 0;
-
-    visited[src] = 1;
-    queue[rear++] = src;
+    vis[src] = 1;
+    q[rear++] = src;
 
     printf("BFS traversal: ");
     while (front < rear) {
-        int vertex = queue[front++];
-        printf("%d ", vertex);
-        for (int i = 0; i < n; ++i) {
-            if (adj[vertex][i] && !visited[i]) {
-                visited[i] = 1;
-                queue[rear++] = i;
+        int u = q[front++];
+        printf("%d ", u);
+        for (int j = 0; j < n; j++) {
+            if (a[u][j] == 1 && vis[j] == 0) {
+                vis[j] = 1;
+                q[rear++] = j;
             }
         }
     }
     printf("\n");
 }
 
-int main(void) {
-    int adj[MAX][MAX] = {0};
-    int n, src;
+int main() {
+    int src;
 
-    printf("Number of vertices (1-%d): ", MAX);
-    if (scanf("%d", &n) != 1 || n < 1 || n > MAX) {
-        printf("Invalid vertex count.\n");
-        return 1;
-    }
+    printf("Enter number of vertices: ");
+    scanf("%d", &n);
 
-    printf("Enter %d x %d adjacency matrix (0 or 1):\n", n, n);
-    for (int i = 0; i < n; ++i) {
-        for (int j = 0; j < n; ++j) {
-            if (scanf("%d", &adj[i][j]) != 1 || (adj[i][j] != 0 && adj[i][j] != 1)) {
-                printf("Invalid matrix input.\n");
-                return 1;
-            }
+    printf("Enter %d x %d adjacency matrix:\n", n, n);
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            scanf("%d", &a[i][j]);
         }
+        vis[i] = 0;
     }
 
-    printf("Start vertex (0-%d): ", n - 1);
-    if (scanf("%d", &src) != 1 || src < 0 || src >= n) {
-        printf("Invalid start vertex.\n");
-        return 1;
-    }
+    printf("Enter source vertex (0-%d): ", n - 1);
+    scanf("%d", &src);
 
-    bfs(adj, n, src);
+    bfs(src);
     return 0;
 }

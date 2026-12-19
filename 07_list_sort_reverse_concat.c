@@ -6,156 +6,142 @@ struct node {
     struct node *next;
 };
 
+struct node *head1 = NULL;
+struct node *head2 = NULL;
+
 struct node *create_node(int value) {
-    struct node *newn = (struct node *)malloc(sizeof(struct node));
-    if (!newn) {
+    struct node *temp = (struct node *)malloc(sizeof(struct node));
+    if (temp == NULL) {
         printf("Memory allocation failed.\n");
-        exit(EXIT_FAILURE);
+        exit(0);
     }
-    newn->data = value;
-    newn->next = NULL;
-    return newn;
+    temp->data = value;
+    temp->next = NULL;
+    return temp;
 }
 
-void clear_list(struct node **head) {
-    while (*head) {
-        struct node *temp = *head;
-        *head = temp->next;
-        free(temp);
+struct node *insert_end(struct node *head, int value) {
+    struct node *newn = create_node(value);
+    if (head == NULL) {
+        return newn;
     }
-}
-
-struct node *create_list(void) {
-    int n, value;
-    struct node *head = NULL;
-    struct node **tail = &head;
-
-    printf("Number of nodes: ");
-    if (scanf("%d", &n) != 1 || n < 0) {
-        printf("Invalid input.\n");
-        return NULL;
+    struct node *temp = head;
+    while (temp->next != NULL) {
+        temp = temp->next;
     }
-
-    for (int i = 0; i < n; ++i) {
-        printf("Value %d: ", i + 1);
-        if (scanf("%d", &value) != 1) {
-            clear_list(&head);
-            printf("Invalid input.\n");
-            return NULL;
-        }
-        *tail = create_node(value);
-        tail = &(*tail)->next;
-    }
-
+    temp->next = newn;
     return head;
 }
 
-void sort_list(struct node *head) {
-    if (!head) {
+struct node *create_list() {
+    int n, value;
+    struct node *head = NULL;
+    printf("Number of nodes: ");
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++) {
+        printf("Value %d: ", i + 1);
+        scanf("%d", &value);
+        head = insert_end(head, value);
+    }
+    return head;
+}
+
+void sort_list() {
+    if (head1 == NULL) {
         printf("List is empty.\n");
         return;
     }
-
     int swapped;
+    struct node *ptr;
     do {
-        struct node *p = head;
         swapped = 0;
-        while (p->next) {
-            if (p->data > p->next->data) {
-                int temp = p->data;
-                p->data = p->next->data;
-                p->next->data = temp;
+        ptr = head1;
+        while (ptr->next != NULL) {
+            if (ptr->data > ptr->next->data) {
+                int temp = ptr->data;
+                ptr->data = ptr->next->data;
+                ptr->next->data = temp;
                 swapped = 1;
             }
-            p = p->next;
+            ptr = ptr->next;
         }
     } while (swapped);
-
     printf("List sorted.\n");
 }
 
-void reverse_list(struct node **head) {
-    struct node *prev = NULL;
-    struct node *curr = *head;
-
-    while (curr) {
-        struct node *next = curr->next;
+void reverse_list() {
+    struct node *prev = NULL, *curr = head1, *next = NULL;
+    while (curr != NULL) {
+        next = curr->next;
         curr->next = prev;
         prev = curr;
         curr = next;
     }
-    *head = prev;
+    head1 = prev;
     printf("List reversed.\n");
 }
 
-void concatenate(struct node **head, struct node *second) {
-    if (!*head) {
-        *head = second;
+void concat_lists() {
+    if (head1 == NULL) {
+        head1 = head2;
+        head2 = NULL;
         return;
     }
-    struct node *p = *head;
-    while (p->next) {
-        p = p->next;
+    struct node *temp = head1;
+    while (temp->next != NULL) {
+        temp = temp->next;
     }
-    p->next = second;
+    temp->next = head2;
+    head2 = NULL;
+    printf("Lists concatenated.\n");
 }
 
-void display(const struct node *p) {
-    if (!p) {
+void display(struct node *head) {
+    if (head == NULL) {
         printf("List is empty.\n");
         return;
     }
+    struct node *temp = head;
     printf("List: ");
-    while (p) {
-        printf("%d -> ", p->data);
-        p = p->next;
+    while (temp != NULL) {
+        printf("%d -> ", temp->data);
+        temp = temp->next;
     }
     printf("NULL\n");
 }
 
-int main(void) {
-    struct node *list = NULL;
+int main() {
     int choice;
 
     do {
-        printf("\n--- Singly Linked List (Sort, Reverse, Concatenate) ---\n");
-        printf("1. Create/replace list\n2. Sort\n3. Reverse\n4. Concatenate second list\n5. Display\n0. Exit\n");
-        printf("Choice: ");
-        if (scanf("%d", &choice) != 1) {
-            printf("Invalid input.\n");
-            break;
-        }
+        printf("\n1.Create List 2.Sort 3.Reverse 4.Concatenate 2nd List 5.Display 6.Exit\nChoice: ");
+        scanf("%d", &choice);
 
         switch (choice) {
             case 1:
-                clear_list(&list);
-                list = create_list();
+                head1 = create_list();
                 break;
             case 2:
-                sort_list(list);
+                sort_list();
                 break;
             case 3:
-                reverse_list(&list);
+                reverse_list();
                 break;
-            case 4: {
+            case 4:
                 printf("Enter second list:\n");
-                struct node *second = create_list();
-                concatenate(&list, second);
-                printf("Lists concatenated.\n");
+                head2 = create_list();
+                concat_lists();
                 break;
-            }
             case 5:
-                display(list);
+                display(head1);
                 break;
-            case 0:
-                printf("Exiting.\n");
+            case 6:
+                printf("Exiting...\n");
                 break;
             default:
                 printf("Invalid choice.\n");
-                break;
         }
-    } while (choice != 0);
+    } while (choice != 6);
 
-    clear_list(&list);
     return 0;
 }
