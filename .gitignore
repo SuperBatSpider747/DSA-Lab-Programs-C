@@ -1,0 +1,13 @@
+# Compiled binaries
+*.exe
+*.out
+*.o
+
+# Exclude LeetCode extras from lab report repository
+14_leetcode_*.c
+15_leetcode_*.c
+16_leetcode_*.c
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
